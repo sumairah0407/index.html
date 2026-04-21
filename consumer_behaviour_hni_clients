@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ionic Wealth — HNI Consumer Insights Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg2: #f7f6f2;
+  --bg3: #f0efe9;
+  --text: #1a1a18;
+  --text2: #5f5e5a;
+  --text3: #888780;
+  --border: rgba(0,0,0,0.1);
+  --border2: rgba(0,0,0,0.18);
+  --blue50: #e6f1fb; --blue600: #185fa5; --blue800: #0c447c;
+  --teal50: #e1f5ee; --teal600: #0f6e56; --teal400: #1d9e75;
+  --amber50: #faeeda; --amber600: #854f0b; --amber400: #ba7517;
+  --coral50: #faece7; --coral600: #993c1d;
+  --gray50: #f1efe8; --gray600: #5f5e5a; --gray400: #888780;
+  --red50: #fcebeb; --red600: #a32d2d;
+  --radius: 12px; --radius-sm: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1a; --bg2: #242422; --bg3: #2c2c2a;
+    --text: #f0efe9; --text2: #b4b2a9; --text3: #5f5e5a;
+    --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.18);
+    --blue50: #0c447c; --blue800: #b5d4f4;
+    --teal50: #085041; --teal600: #9fe1cb;
+    --amber50: #633806; --amber600: #fac775;
+    --coral50: #712b13; --coral600: #f5c4b3;
+    --gray50: #2c2c2a; --gray600: #b4b2a9;
+    --red50: #791f1f; --red600: #f7c1c1;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); font-size: 14px; line-height: 1.5; }
+.page { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
+.page-header { margin-bottom: 28px; }
+.page-title { font-size: 22px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+.page-sub { font-size: 13px; color: var(--text2); }
+.section { margin-bottom: 28px; }
+.sec-label { font-size: 10.5px; font-weight: 500; color: var(--text3); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 0.5px solid var(--border); }
+.card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px 20px; }
+.mc { background: var(--bg2); border-radius: var(--radius-sm); padding: 12px 14px; }
+.mc .lbl { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.mc .val { font-size: 22px; font-weight: 500; color: var(--text); }
+.mc .sub { font-size: 10.5px; color: var(--text3); margin-top: 2px; }
+.g2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+.g3 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+.g4 { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin-bottom: 12px; }
+.g5 { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px; margin-bottom: 12px; }
+.g6 { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px; margin-bottom: 12px; }
+.bdg { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 3px; font-weight: 500; white-space: nowrap; }
+.b-blue { background: var(--blue50); color: var(--blue800); }
+.b-teal { background: var(--teal50); color: var(--teal600); }
+.b-amber { background: var(--amber50); color: var(--amber600); }
+.b-coral { background: var(--coral50); color: var(--coral600); }
+.b-gray { background: var(--gray50); color: var(--gray600); }
+.b-red { background: var(--red50); color: var(--red600); }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { font-weight: 500; font-size: 11px; color: var(--text2); text-align: left; padding: 6px 8px; border-bottom: 0.5px solid var(--border2); white-space: nowrap; }
+td { padding: 5px 8px; color: var(--text); border-bottom: 0.5px solid var(--border); font-size: 12px; }
+tr:last-child td { border-bottom: none; }
+tr.hl { background: var(--bg2); }
+.ins { background: var(--bg2); border-left: 3px solid var(--teal400); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 8px 12px; margin-top: 10px; font-size: 12.5px; }
+.ins .tag { font-size: 10px; color: var(--teal600); font-weight: 500; margin-bottom: 2px; }
+.warn { background: var(--bg2); border-left: 3px solid var(--amber400); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 8px 12px; margin-top: 10px; font-size: 12.5px; }
+.warn .tag { font-size: 10px; color: var(--amber600); font-weight: 500; margin-bottom: 2px; }
+.flag { background: var(--bg2); border-left: 3px solid #e24b4a; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 8px 12px; margin-top: 10px; font-size: 12.5px; }
+.flag .tag { font-size: 10px; color: var(--red600); font-weight: 500; margin-bottom: 2px; }
+.br { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 0.5px solid var(--border); font-size: 12px; }
+.br:last-child { border-bottom: none; }
+.bl { min-width: 90px; color: var(--text2); font-size: 11.5px; }
+.bb { flex: 1; background: var(--border); border-radius: 2px; height: 7px; }
+.bf { height: 7px; border-radius: 2px; }
+.bv { min-width: 60px; text-align: right; font-size: 11.5px; font-weight: 500; color: var(--text); }
+.chart-w { position: relative; width: 100%; }
+.leg { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--text2); margin-bottom: 8px; }
+.leg-sq { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 3px; vertical-align: middle; }
+.up { color: #1d9e75; font-weight: 500; }
+.dn { color: #d85a30; font-weight: 500; }
+.row2 { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 12px; }
+.row13 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,3fr); gap: 12px; }
+@media (max-width: 768px) {
+  .g2,.g3,.g4,.g5,.g6,.row2,.row13 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="page-header">
+  <div class="page-title">Ionic Wealth — HNI consumer insights</div>
+  <div class="page-sub">1,785 HNI client user IDs · WebEngage behavioural data (as of Apr 17, 2026) · Metabase AUM &amp; transaction data · Source logic: blank / online form / self lead / self = RM-added</div>
+</div>
+
+<!-- SECTION 1: FIRM OVERVIEW -->
+<div class="section">
+<div class="sec-label">Firm snapshot — active HNI client base</div>
+<div class="g6">
+  <div class="mc"><div class="lbl">Total HNI user IDs</div><div class="val">1,785</div><div class="sub">100% matched in WebEngage</div></div>
+  <div class="mc"><div class="lbl">Total AUM</div><div class="val">₹5,032 Cr</div><div class="sub">across all bands</div></div>
+  <div class="mc"><div class="lbl">Median AUM</div><div class="val">₹53 L</div><div class="sub">mean ₹253L — UHNI skew</div></div>
+  <div class="mc"><div class="lbl">App active (30d)</div><div class="val">700</div><div class="sub">61% of users with session data</div></div>
+  <div class="mc"><div class="lbl">Median sessions</div><div class="val">25</div><div class="sub">mean 61.7 — power users pull up</div></div>
+  <div class="mc"><div class="lbl">Comms reachable</div><div class="val">100%</div><div class="sub">0 NDNC, 0 unreachable on both</div></div>
+</div>
+</div>
+
+<!-- SECTION 2: AUM BAND GROWTH -->
+<div class="section">
+<div class="sec-label">AUM band growth — Q1 2025 vs Q4 2025 (corrected baseline)</div>
+<div class="card">
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+  <th>Band</th><th>Q1 2025 clients</th><th>Q1 2025 AUM</th>
+  <th>Q4 2025 clients</th><th>Q4 2025 AUM</th>
+  <th>Client growth</th><th>AUM growth</th>
+  <th>Q4 avg ticket</th><th>App: median sessions</th><th>App: median app time</th><th>Verdict</th>
+</tr></thead>
+<tbody>
+<tr><td><span class="bdg b-gray">A: Below 10L</span></td><td>54</td><td>₹1.8 Cr</td><td>54</td><td>₹2.4 Cr</td><td>0%</td><td class="up">+33%</td><td>₹4.5L</td><td>32.5</td><td>58.9 min</td><td><span class="bdg b-gray">Volume stagnant</span></td></tr>
+<tr class="hl"><td><span class="bdg b-blue">B: 10–50L</span></td><td>66</td><td>₹17.7 Cr</td><td>88</td><td>₹22.3 Cr</td><td class="up">+33%</td><td class="up">+26%</td><td>₹25.3L</td><td>29</td><td>44.1 min</td><td><span class="bdg b-blue">Feeder band</span></td></tr>
+<tr><td><span class="bdg b-gray">C: 50L–1Cr</span></td><td>57</td><td>₹39.3 Cr</td><td>60</td><td>₹37.5 Cr</td><td class="up">+5%</td><td class="dn">-5%</td><td>₹62.4L</td><td>30.5</td><td>53.5 min</td><td><span class="bdg b-amber">AUM declining — leaking bucket</span></td></tr>
+<tr class="hl" style="outline: 1.5px solid #185fa5; outline-offset:-1px;"><td><span class="bdg b-blue">D: 1–2.5Cr ★</span></td><td><strong>56</strong></td><td><strong>₹89.2 Cr</strong></td><td><strong>75</strong></td><td><strong>₹118.8 Cr</strong></td><td class="up"><strong>+34%</strong></td><td class="up"><strong>+33%</strong></td><td>₹158.4L</td><td><strong>39</strong></td><td><strong>66.1 min</strong></td><td><span class="bdg b-teal">Fastest consistent + most engaged</span></td></tr>
+<tr style="outline: 1px solid #ba7517; outline-offset:-1px;"><td><span class="bdg b-amber">E: 2.5–5Cr ★</span></td><td><strong>29</strong></td><td><strong>₹101.7 Cr</strong></td><td><strong>37</strong></td><td><strong>₹127.1 Cr</strong></td><td class="up"><strong>+28%</strong></td><td class="up"><strong>+25%</strong></td><td>₹343.6L</td><td>16</td><td>18.6 min</td><td><span class="bdg b-amber">Highest incremental value</span></td></tr>
+<tr class="hl"><td><span class="bdg b-amber">F: 5–10Cr</span></td><td>13</td><td>₹97.4 Cr</td><td>24</td><td>₹163.2 Cr</td><td class="up">+85%</td><td class="up">+68%</td><td>₹680L</td><td>23</td><td>92.5 min</td><td><span class="bdg b-teal">Small base, highest app time</span></td></tr>
+<tr><td><span class="bdg b-coral">G: 10Cr+</span></td><td>16</td><td>₹522.4 Cr</td><td>14</td><td>₹311.4 Cr</td><td class="dn">-13%</td><td class="dn">-40%</td><td>₹2,224L</td><td>10.5</td><td>19.8 min</td><td><span class="bdg b-coral">Episodic — not a flow metric</span></td></tr>
+</tbody>
+</table>
+</div>
+<div class="g2" style="margin-top:10px">
+  <div class="ins"><div class="tag">D-band = fastest consistent + most digitally engaged</div>56→75 clients, ₹89→₹119 Cr — 4 consecutive quarters of growth. Median 39 sessions and 66 min app time, highest of any band. These clients are growing in both AUM and engagement simultaneously.</div>
+  <div class="warn"><div class="tag">C-band AUM fell 5% — leaking bucket risk</div>Client count nearly flat (57→60) but AUM dropped from ₹39.3 to ₹37.5 Cr. These clients are either upgrading to D (positive) or experiencing mark-to-market shrinkage. No net new AUM entering this band.</div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 3: BAND GROWTH CHART -->
+<div class="section">
+<div class="sec-label">Quarterly new clients by AUM band — Q4 2024 through Q1 2026</div>
+<div class="card">
+<div class="leg">
+  <span><span class="leg-sq" style="background:#185fa5"></span>D: 1–2.5Cr</span>
+  <span><span class="leg-sq" style="background:#ba7517"></span>E: 2.5–5Cr</span>
+  <span><span class="leg-sq" style="background:#b5d4f4"></span>B: 10–50L</span>
+  <span><span class="leg-sq" style="background:#1d9e75"></span>F: 5–10Cr</span>
+  <span><span class="leg-sq" style="background:#d85a30"></span>G: 10Cr+</span>
+</div>
+<div class="chart-w" style="height:240px">
+  <canvas id="bandChart" role="img" aria-label="Quarterly new client additions per AUM band from Q4 2024 to Q1 2026 showing D-band consistently growing">Band growth data</canvas>
+</div>
+</div>
+</div>
+
+<!-- SECTION 4: GEOGRAPHY & APP BEHAVIOUR -->
+<div class="section">
+<div class="sec-label">Geography × app behaviour (WebEngage — 1,114 users with location)</div>
+<div class="g2">
+<div class="card">
+  <div style="font-size:12px;font-weight:500;margin-bottom:10px">City engagement heatmap — count and median sessions</div>
+  <table>
+  <thead><tr><th>City</th><th>Clients</th><th>Median sessions</th><th>Mean sessions</th><th>Transact ratio</th><th>Signal</th></tr></thead>
+  <tbody>
+  <tr><td>Surat</td><td>8</td><td><strong>41</strong></td><td>68.6</td><td>—</td><td><span class="bdg b-teal">Most engaged</span></td></tr>
+  <tr class="hl"><td>Noida</td><td>33</td><td>40</td><td>72.7</td><td>—</td><td><span class="bdg b-teal">High</span></td></tr>
+  <tr><td>Pune</td><td>112</td><td>32</td><td>69.9</td><td>—</td><td><span class="bdg b-blue">Strong</span></td></tr>
+  <tr class="hl"><td>Bengaluru</td><td>186</td><td>28</td><td>63.8</td><td><strong>70%</strong></td><td><span class="bdg b-teal">Best transact ratio</span></td></tr>
+  <tr><td>Mumbai</td><td>244</td><td>25.5</td><td>67.1</td><td>57%</td><td><span class="bdg b-blue">Solid</span></td></tr>
+  <tr class="hl"><td>Delhi / NCR</td><td>260</td><td>24</td><td>56</td><td>59%</td><td><span class="bdg b-blue">Solid</span></td></tr>
+  <tr><td>Hyderabad</td><td>28</td><td>18.5</td><td>38.5</td><td>36%</td><td><span class="bdg b-amber">Below avg + low transact</span></td></tr>
+  <tr class="hl"><td>Chennai</td><td>22</td><td>16</td><td>25.6</td><td>—</td><td><span class="bdg b-amber">Low engagement</span></td></tr>
+  <tr><td>Gurugram</td><td>40</td><td>11.5</td><td>66.8</td><td>—</td><td><span class="bdg b-amber">Bimodal — few power users</span></td></tr>
+  <tr class="hl"><td>Ahmedabad</td><td>23</td><td>23</td><td>33.1</td><td>44%</td><td><span class="bdg b-amber">Capital outside platform</span></td></tr>
+  </tbody>
+  </table>
+  <div class="ins"><div class="tag">Karnataka (Bengaluru) best transact-to-fetch ratio at 70%</div>80 clients actively transacted vs 14 who only fetched portfolio. Gujarat the reverse — nearly equal split suggesting capital still sitting outside. Targeted CLM for Gujarat/Ahmedabad could shift this.</div>
+</div>
+<div class="card">
+  <div style="font-size:12px;font-weight:500;margin-bottom:10px">Platform, device & acquisition</div>
+  <div style="font-size:11px;font-weight:500;color:var(--text2);margin-bottom:6px">Platform split (users & avg sessions)</div>
+  <div class="br"><div class="bl">Web · 672 users</div><div class="bb"><div class="bf" style="width:100%;background:#185fa5"></div></div><div class="bv">20.0 avg sess</div></div>
+  <div class="br"><div class="bl">iOS · 440 users</div><div class="bb"><div class="bf" style="width:65%;background:#1d9e75"></div></div><div class="bv">63.3 avg sess</div></div>
+  <div class="br"><div class="bl">Android · 431 users</div><div class="bb"><div class="bf" style="width:64%;background:#ba7517"></div></div><div class="bv">43.5 avg sess</div></div>
+  <div style="font-size:11px;color:var(--text3);margin:8px 0 4px">Multi-device (app + web): 466 users · All 3 platforms: 18</div>
+  <div style="font-size:11px;font-weight:500;color:var(--text2);margin:10px 0 6px">Android brands (HNI only)</div>
+  <div class="br"><div class="bl">Samsung</div><div class="bb"><div class="bf" style="width:100%;background:#185fa5"></div></div><div class="bv">200</div></div>
+  <div class="br"><div class="bl">OnePlus</div><div class="bb"><div class="bf" style="width:48%;background:#378add"></div></div><div class="bv">96</div></div>
+  <div class="br"><div class="bl">Google Pixel</div><div class="bb"><div class="bf" style="width:18%;background:#b5d4f4"></div></div><div class="bv">36</div></div>
+  <div class="br"><div class="bl">Vivo</div><div class="bb"><div class="bf" style="width:14%;background:#d3d1c7"></div></div><div class="bv">28</div></div>
+  <div style="font-size:11px;color:var(--text3);margin:6px 0 2px">No budget brands — exclusively premium Android segment</div>
+  <div style="font-size:11px;font-weight:500;color:var(--text2);margin:10px 0 6px">Acquisition channel quality</div>
+  <table>
+  <thead><tr><th>Channel</th><th>Users</th><th>Median sess</th><th>Mean sess</th></tr></thead>
+  <tbody>
+  <tr class="hl"><td>Referral</td><td>131</td><td>30</td><td><strong>89.6</strong></td></tr>
+  <tr><td>Direct</td><td>333</td><td>31</td><td>68.0</td></tr>
+  <tr class="hl"><td>Search</td><td>95</td><td>30</td><td>71.4</td></tr>
+  <tr><td>Paid search</td><td>27</td><td>26</td><td>83.1</td></tr>
+  </tbody>
+  </table>
+  <div class="ins"><div class="tag">iOS users 46% more engaged than Android — prioritise iOS push</div>63.3 vs 43.5 avg sessions. Referral users have highest long-term engagement (mean 89.6) and ₹46.7L median AUM — best acquisition channel for deep wallet clients.</div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 5: SESSION + ENGAGEMENT DETAIL -->
+<div class="section">
+<div class="sec-label">Session depth by AUM band — engagement × wealth cross-cut (WebEngage)</div>
+<div class="g2">
+<div class="card">
+  <div style="font-size:12px;font-weight:500;margin-bottom:10px">Session buckets — 1,143 users with data</div>
+  <div class="br"><div class="bl">1 session</div><div class="bb"><div class="bf" style="width:7%;background:#e24b4a"></div></div><div class="bv">42 (4%)</div></div>
+  <div class="br"><div class="bl">2–5 sessions</div><div class="bb"><div class="bf" style="width:30%;background:#ba7517"></div></div><div class="bv">172 (15%)</div></div>
+  <div class="br"><div class="bl">6–20 sessions</div><div class="bb"><div class="bf" style="width:53%;background:#378add"></div></div><div class="bv">303 (26%)</div></div>
+  <div class="br"><div class="bl">21–100</div><div class="bb"><div class="bf" style="width:76%;background:#185fa5"></div></div><div class="bv">435 (38%)</div></div>
+  <div class="br"><div class="bl">100+ sessions</div><div class="bb"><div class="bf" style="width:33%;background:#0c447c"></div></div><div class="bv">191 (17%)</div></div>
+  <div style="margin-top:10px;font-size:11.5px;color:var(--text2)">Recency: active last 7d <strong>479</strong> · last 30d <strong>700</strong> · last 90d <strong>957</strong> · inactive 180d+ <strong>94</strong></div>
+  <div class="warn"><div class="tag">55% have 20+ sessions — this is a sticky, engaged audience</div>The 19% with 1–5 sessions (214 users) are the CLM re-engagement priority. App stickiness is unusually high for a wealth platform of this scale.</div>
+</div>
+<div class="card">
+  <div style="font-size:12px;font-weight:500;margin-bottom:10px">Sessions, app time & recency by band</div>
+  <table>
+  <thead><tr><th>Band</th><th>Users</th><th>Median sess</th><th>App time</th><th>Days since seen</th><th>Read</th></tr></thead>
+  <tbody>
+  <tr><td><span class="bdg b-gray">Below 1Cr</span></td><td>626</td><td>31</td><td>55 min</td><td>17d</td><td><span class="bdg b-blue">High engagement</span></td></tr>
+  <tr class="hl" style="outline:1.5px solid #185fa5;outline-offset:-1px;"><td><span class="bdg b-blue">D: 1–2.5Cr</span></td><td>171</td><td><strong>39</strong></td><td><strong>66 min</strong></td><td>12d</td><td><span class="bdg b-teal">Most engaged band</span></td></tr>
+  <tr><td><span class="bdg b-amber">E: 2.5–5Cr</span></td><td>72</td><td>16</td><td>18 min</td><td>21d</td><td><span class="bdg b-amber">Bimodal — few power users</span></td></tr>
+  <tr class="hl"><td><span class="bdg b-amber">F: 5–10Cr</span></td><td>41</td><td>23</td><td><strong>92 min</strong></td><td><strong>7d</strong></td><td><span class="bdg b-teal">Highest app time + most recent</span></td></tr>
+  <tr><td><span class="bdg b-coral">G: 10Cr+</span></td><td>28</td><td>10.5</td><td>20 min</td><td>28d</td><td><span class="bdg b-amber">RM-reliant, low self-service</span></td></tr>
+  </tbody>
+  </table>
+  <div class="ins"><div class="tag">F-band (5–10Cr) on app every 7 days with 92 min avg time</div>The engagement cliff between F and G marks the self-service vs RM-managed boundary. F-band clients are the most primed for Allocate Select or Sharpe One upsell — they are checking the app constantly.</div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 6: CONSUMER BEHAVIOUR -->
+<div class="section">
+<div class="sec-label">Consumer behaviour — transaction patterns, portfolio concentration & SIP adoption</div>
+<div class="g3">
+<div class="card">
+  <div style="font-size:12px;font-weight:500;margin-bottom:10px">Transaction frequency & dormancy</div>
+  <table>
+  <thead><tr><th>Band</th><th>Avg txns</th><th>Dormant 180d+</th><th>Dormancy %</th></tr></thead>
+  <tbody>
+  <tr><td><span class="bdg b-gray">Below 1Cr</span></td><td>188</td><td>282</td><td>27%</td></tr>
+  <tr class="hl"><td><span class="bdg b-blue">D: 1–2.5Cr</span></td><td><strong>247</strong></td><td>67</td><td>27%</td></tr>
+  <tr><td><span class="bdg b-amber">E: 2.5–5Cr</span></td><td>184</td><td>21</td><td><strong style="color:#1d9e75">19%</strong></td></tr>
+  <tr class="hl"><td><span class="bdg b-amber">F: 5–10Cr</span></td><td>197</td><td>17</td><td>24%</td></tr>
+  <tr><td><span class="bdg b-coral">G: 10Cr+</span></td><td>156</td><td>21</td><td>33%</td></tr>
+  </tbody>
+  </table>
+  <div class="ins"><div class="tag">D-band transacts most (247 avg) but E-band is stickiest (19% dormancy)</div>D-band has the highest transaction frequency; E-band has the lowest dormancy. G-band's 33% dormancy confirms RM dependency — these clients don't self-serve.</div>
+</div>
+<div class="card">
+  <div style="font-size:12px;font-weight:500;margin-bottom:10px">Portfolio diversification — avg schemes held</div>
+  <div class="br"><div class="bl">G: 10Cr+</div><div class="bb"><div class="bf" style="width:89%;background:#d85a30"></div></div><div class="bv">13.2 schemes</div></div>
+  <div class="br"><div class="bl">F: 5–10Cr</div><div class="bb"><div class="bf" style="width:100%;background:#185fa5"></div></div><div class="bv">14.9 schemes</div></div>
+  <div class="br"><div class="bl">E: 2.5–5Cr</div><div class="bb"><div class="bf" style="width:84%;background:#ba7517"></div></div><div class="bv">12.5 schemes</div></div>
+  <div class="br"><div class="bl">D: 1–2.5Cr</div><div class="bb"><div class="bf" style="width:71%;background:#378add"></div></div><div class="bv">10.6 schemes</div></div>
+  <div class="br"><div class="bl">Below 1Cr</div><div class="bb"><div class="bf" style="width:47%;background:#b5d4f4"></div></div><div class="bv">7.0 schemes</div></div>
+  <div class="ins"><div class="tag">F-band most diversified (14.9 avg); G reconcentrates (13.2)</div>Diversification peaks at F-band. The G-band drop suggests UHNI clients consolidate into fewer high-conviction positions — or shift to PMS/alternatives not captured here.</div>
+</div>
+<div class="card">
+  <div style="font-size:12px;font-weight:500;margin-bottom:10px">SIP vs lumpsum adoption</div>
+  <table>
+  <thead><tr><th>Band</th><th>SIP %</th><th>Lumpsum %</th><th>Pattern</th></tr></thead>
+  <tbody>
+  <tr><td><span class="bdg b-gray">Below 1Cr</span></td><td>22%</td><td>68%</td><td><span class="bdg b-gray">Lumpsum dominant</span></td></tr>
+  <tr class="hl"><td><span class="bdg b-blue">D: 1–2.5Cr</span></td><td>12%</td><td>63%</td><td><span class="bdg b-blue">Mostly lumpsum</span></td></tr>
+  <tr><td><span class="bdg b-amber">E: 2.5–5Cr</span></td><td>8%</td><td>61%</td><td><span class="bdg b-amber">Near-pure lumpsum</span></td></tr>
+  <tr class="hl"><td><span class="bdg b-amber">F: 5–10Cr</span></td><td>8%</td><td>63%</td><td><span class="bdg b-amber">Near-pure lumpsum</span></td></tr>
+  <tr><td><span class="bdg b-coral">G: 10Cr+</span></td><td>10%</td><td>49%</td><td><span class="bdg b-coral">Lumpsum declining — alternatives</span></td></tr>
+  </tbody>
+  </table>
+  <div class="warn"><div class="tag">SIP adoption collapses to 8% in D+ bands — a CLM product gap</div>HNI clients invest episodically. A D-band SIP step-up programme at ₹25K/month converting 40 clients = ₹1 Cr+ recurring AUM/month. Currently untapped.</div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 7: RISK PROFILE & SEGMENTS -->
+<div class="section">
+<div class="sec-label">Client segments, risk profile & comms reachability (WebEngage)</div>
+<div class="g3">
+<div class="card">
+  <div style="font-size:12px;font-weight:500;margin-bottom:10px">Risk appetite (349 users with data)</div>
+  <div class="br"><div class="bl">Growth</div><div class="bb"><div class="bf" style="width:100%;background:#185fa5"></div></div><div class="bv">191 (55%)</div></div>
+  <div class="br"><div class="bl">Aggressive</div><div class="bb"><div class="bf" style="width:61%;background:#d85a30"></div></div><div class="bv">116 (33%)</div></div>
+  <div class="br"><div class="bl">Moderate</div><div class="bb"><div class="bf" style="width:21%;background:#1d9e75"></div></div><div class="bv">41 (12%)</div></div>
+  <div class="br"><div class="bl">Conservative</div><div class="bb"><div class="bf" style="width:0.5%;background:#d3d1c7"></div></div><div class="bv">1 (&lt;1%)</div></div>
+  <div class="ins"><div class="tag">88% Growth or Aggressive — equity-first audience</div>Confirms Sharpe One, SIF, and Allocate Equity as primary product fits. Yield Enhancer messaging should lead with absolute returns, not capital preservation.</div>
+</div>
+<div class="card">
+  <div style="font-size:12px;font-weight:500;margin-bottom:10px">WE group segments</div>
+  <table>
+  <thead><tr><th>Segment</th><th>Users</th><th>Median sessions</th><th>Median AUM</th></tr></thead>
+  <tbody>
+  <tr class="hl"><td>Above 50L client + prospect</td><td>894</td><td>28</td><td>₹102.6L</td></tr>
+  <tr><td>B segment</td><td>226</td><td>20</td><td>₹14.8L</td></tr>
+  <tr class="hl"><td>A segment</td><td>274</td><td>14</td><td>₹10.5L</td></tr>
+  <tr><td><strong>Silver call</strong></td><td>54</td><td><strong>74</strong></td><td>₹11.4L</td></tr>
+  </tbody>
+  </table>
+  <div class="warn"><div class="tag">Silver call: 74 median sessions but only ₹11.4L AUM — high engagement, low ticket</div>Most active on app of any segment. Prime for SIP step-up and first PMS upgrade campaigns — they are already engaged, just not investing at scale yet.</div>
+</div>
+<div class="card">
+  <div style="font-size:12px;font-weight:500;margin-bottom:10px">Comms reachability &amp; onboarding</div>
+  <div class="br"><div class="bl">Email subscribed</div><div class="bb"><div class="bf" style="width:98%;background:#1d9e75"></div></div><div class="bv">98.2%</div></div>
+  <div class="br"><div class="bl">Email valid</div><div class="bb"><div class="bf" style="width:99%;background:#1d9e75"></div></div><div class="bv">99.5%</div></div>
+  <div class="br"><div class="bl">SMS reachable</div><div class="bb"><div class="bf" style="width:100%;background:#1d9e75"></div></div><div class="bv">100%</div></div>
+  <div class="br"><div class="bl">Phone valid</div><div class="bb"><div class="bf" style="width:100%;background:#1d9e75"></div></div><div class="bv">100%</div></div>
+  <div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border)">
+    <div style="font-size:11px;font-weight:500;color:var(--text2);margin-bottom:6px">Onboarding completion (749 with data)</div>
+    <div class="br"><div class="bl">Completed</div><div class="bb"><div class="bf" style="width:100%;background:#1d9e75"></div></div><div class="bv">487 (65%)</div></div>
+    <div class="br"><div class="bl">PAN/DOB only</div><div class="bb"><div class="bf" style="width:26%;background:#ba7517"></div></div><div class="bv">126 (17%)</div></div>
+    <div class="br"><div class="bl">Phone only</div><div class="bb"><div class="bf" style="width:16%;background:#e24b4a"></div></div><div class="bv">77 (10%)</div></div>
+  </div>
+  <div class="flag"><div class="tag">₹1,312 Cr AUM behind incomplete onboarding — biggest single CLM unlock</div>897 users have portfolio value but are not ONBOARDING_COMPLETE. Avg ₹146.3L each. Triggered WhatsApp at PAN step could recover a material portion.</div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 8: PRODUCT TRENDS -->
+<div class="section">
+<div class="sec-label">Asset class &amp; product trends — quarterly investment flows</div>
+<div class="card">
+<div class="leg">
+  <span><span class="leg-sq" style="background:#185fa5"></span>Mutual Fund (Cr)</span>
+  <span><span class="leg-sq" style="background:#1d9e75"></span>SIF (Cr)</span>
+</div>
+<div class="chart-w" style="height:220px">
+  <canvas id="assetChart" role="img" aria-label="Quarterly investment flows by asset class from Q4 2024 to Q1 2026 showing mutual fund dominance and SIF emergence">Asset class flow data</canvas>
+</div>
+<div class="ins" style="margin-top:10px"><div class="tag">SIF emerging rapidly — Q4 2025: ₹15.2 Cr from 67 investors, Q1 2026: ₹9.3 Cr from 26 investors</div>SIF appeared in Q3 2025 with ₹1.1 Cr and scaled to ₹15 Cr by Q4 — a 14x quarter-on-quarter jump. MF remains the volume engine but SIF is the fastest-growing asset class by investor count and AUM flow rate.</div>
+</div>
+</div>
+
+<!-- SECTION 9: MF CATEGORY MIX -->
+<div class="section">
+<div class="sec-label">MF category preference — where HNI clients invest (by category, since Q4 2024)</div>
+<div class="card">
+<div class="g2">
+<div>
+  <table>
+  <thead><tr><th>Category</th><th>Investors</th><th>Invested (Cr)</th><th>Avg ticket (L)</th><th>Character</th></tr></thead>
+  <tbody>
+  <tr class="hl"><td>Arbitrage (Cat 141)</td><td>180+</td><td><strong>₹407</strong></td><td>₹37.3</td><td><span class="bdg b-blue">Largest single category — tax-efficient</span></td></tr>
+  <tr><td>Flexi cap (Cat 102)</td><td>604+</td><td>₹153</td><td>₹1.7</td><td><span class="bdg b-gray">Mass-market equity</span></td></tr>
+  <tr class="hl"><td>Liquid / Money mkt (Cat 125/126)</td><td>180+</td><td>₹102</td><td>₹5</td><td><span class="bdg b-amber">Parking money — not sticky</span></td></tr>
+  <tr><td>Equity / Index (Cat 100/101)</td><td>366+</td><td>₹107</td><td>₹2.2</td><td><span class="bdg b-blue">Index + large cap core</span></td></tr>
+  <tr class="hl"><td>Balanced Advantage (Cat 142)</td><td>196</td><td>₹43.5</td><td>₹3.7</td><td><span class="bdg b-teal">Hybrid — moderate risk</span></td></tr>
+  <tr><td>Mid/Small cap (Cat 103/144)</td><td>268+</td><td>₹67</td><td>₹4.3</td><td><span class="bdg b-amber">Satellite exposure</span></td></tr>
+  <tr class="hl"><td>Debt / Short dur (Cat 122/123)</td><td>51+</td><td>₹47</td><td>₹6.9</td><td><span class="bdg b-gray">Conservative tail</span></td></tr>
+  </tbody>
+  </table>
+</div>
+<div>
+  <div class="warn"><div class="tag">Arbitrage dominates at ₹407 Cr — but this is parking, not conviction</div>Arbitrage funds are tax-efficient short-term cash management. The ₹407 Cr sitting in arbitrage represents potential AUM that could be migrated into Yield Enhancer PMS or Allocate Moderate with a targeted campaign.</div>
+  <div class="ins" style="margin-top:8px"><div class="tag">Liquid/Money market at ₹102 Cr — another migration opportunity</div>₹102 Cr in pure liquid funds = clients who have cash but haven't committed it to a product. These are upgrade targets for SIF, Allocate Aggressive, or Sharpe One depending on AUM band.</div>
+  <div class="ins" style="margin-top:8px"><div class="tag">88% Growth/Aggressive but Flexi cap avg ticket ₹1.7L — underweighted conviction</div>The risk appetite data says aggressive; the MF ticket data says cautious. Flexi cap at ₹1.7L avg suggests clients are sampling many funds in small sizes rather than making concentrated calls. CLM education on portfolio concentration could drive wallet deepening.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 10: PMS PRODUCT SCORECARD -->
+<div class="section">
+<div class="sec-label">PMS product performance — top-ups, retention &amp; AUM quality</div>
+<div class="g2">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+  <div class="card" style="border-top:3px solid #185fa5">
+    <div style="font-size:13px;font-weight:500;margin-bottom:3px">Sharpe One Strategy</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:8px">Jan 2025 · Quant long-only equity</div>
+    <div class="br"><div class="bl">Investors</div><div class="bv" style="text-align:left">65</div></div>
+    <div class="br"><div class="bl">AUM</div><div class="bv" style="text-align:left">₹177.5 Cr</div></div>
+    <div class="br"><div class="bl">Avg ticket</div><div class="bv" style="text-align:left">₹273L</div></div>
+    <div class="br"><div class="bl">Top-up rate</div><div class="bv" style="text-align:left;color:#1d9e75"><strong>100%</strong></div></div>
+    <div class="br"><div class="bl">Avg top-ups</div><div class="bv" style="text-align:left">279/client</div></div>
+    <div style="margin-top:8px"><span class="bdg b-teal">Highest retention signal</span></div>
+  </div>
+  <div class="card" style="border-top:3px solid #1d9e75">
+    <div style="font-size:13px;font-weight:500;margin-bottom:3px">Yield Enhancer Strategy</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:8px">Feb 2025 · Fixed income hybrid</div>
+    <div class="br"><div class="bl">Investors</div><div class="bv" style="text-align:left">50</div></div>
+    <div class="br"><div class="bl">AUM</div><div class="bv" style="text-align:left">₹152.1 Cr</div></div>
+    <div class="br"><div class="bl">Avg ticket</div><div class="bv" style="text-align:left">₹298L</div></div>
+    <div class="br"><div class="bl">Top-up rate</div><div class="bv" style="text-align:left;color:#1d9e75"><strong>98%</strong></div></div>
+    <div class="br"><div class="bl">Max single ticket</div><div class="bv" style="text-align:left">₹7,608L</div></div>
+    <div style="margin-top:8px"><span class="bdg b-teal">Highest single ticket in firm</span></div>
+  </div>
+  <div class="card" style="border-top:3px solid #ba7517">
+    <div style="font-size:13px;font-weight:500;margin-bottom:3px">Allocate Aggressive</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:8px">Jan 2025 · Multi-asset pooled PMS</div>
+    <div class="br"><div class="bl">Investors</div><div class="bv" style="text-align:left"><strong>131</strong></div></div>
+    <div class="br"><div class="bl">AUM</div><div class="bv" style="text-align:left">₹109.6 Cr</div></div>
+    <div class="br"><div class="bl">Avg ticket</div><div class="bv" style="text-align:left">₹83.6L</div></div>
+    <div class="br"><div class="bl">Top-up rate</div><div class="bv" style="text-align:left;color:#1d9e75">96.4%</div></div>
+    <div style="margin-top:8px"><span class="bdg b-amber">Volume engine — D-band entry point</span></div>
+  </div>
+  <div class="card" style="border-top:3px solid #d85a30">
+    <div style="font-size:13px;font-weight:500;margin-bottom:3px">Allocate Select</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:8px">Apr 2025 · UHNI concentrated</div>
+    <div class="br"><div class="bl">Investors</div><div class="bv" style="text-align:left">8</div></div>
+    <div class="br"><div class="bl">AUM</div><div class="bv" style="text-align:left">₹99.4 Cr</div></div>
+    <div class="br"><div class="bl">Avg ticket</div><div class="bv" style="text-align:left;color:#d85a30"><strong>₹1,242L</strong></div></div>
+    <div class="br"><div class="bl">Top-up rate</div><div class="bv" style="text-align:left;color:#1d9e75">100%</div></div>
+    <div style="margin-top:8px"><span class="bdg b-coral">Highest avg ticket — critically under-distributed</span></div>
+  </div>
+</div>
+<div>
+  <div class="card" style="margin-bottom:10px">
+    <div style="font-size:12px;font-weight:500;margin-bottom:8px">Monthly new investors — Sharpe One vs Allocate Aggressive vs Yield Enhancer</div>
+    <div class="leg">
+      <span><span class="leg-sq" style="background:#185fa5"></span>Sharpe One</span>
+      <span><span class="leg-sq" style="background:#ba7517"></span>Allocate Aggressive</span>
+      <span><span class="leg-sq" style="background:#1d9e75"></span>Yield Enhancer</span>
+    </div>
+    <div class="chart-w" style="height:160px">
+      <canvas id="pmsChart" role="img" aria-label="Monthly new PMS investor additions from Jan to Nov 2025">PMS investor additions</canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:12px;font-weight:500;margin-bottom:8px">SIF product adoption (launched Sep–Oct 2025)</div>
+    <table>
+    <thead><tr><th>Fund</th><th>Investors</th><th>AUM (Cr)</th><th>Avg ticket (L)</th><th>SIP users</th></tr></thead>
+    <tbody>
+    <tr class="hl"><td>qsif Equity Long-Short</td><td><strong>108</strong></td><td>₹22.6</td><td>₹9.7</td><td>17</td></tr>
+    <tr><td>Altiva Hybrid Long-Short</td><td>61</td><td>₹17.6</td><td>₹13.4</td><td>8</td></tr>
+    <tr class="hl"><td>Magnum Hybrid Long-Short</td><td>28</td><td>₹6.9</td><td>₹12.9</td><td>7</td></tr>
+    </tbody>
+    </table>
+    <div class="ins"><div class="tag">SIF avg ticket ₹9.7–13.4L — C-band entry product, not D+</div>Zero redemptions since launch. 220 investors in 7 months with ₹56 Cr total. At minimum ticket sizes, SIF is being sold at the C-band level. Needs D-band positioning for scale.</div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 11: KEY CLM ACTIONS -->
+<div class="section">
+<div class="sec-label">Key CLM actions — ranked by AUM unlock potential</div>
+<div class="g3">
+  <div class="flag" style="margin-top:0">
+    <div class="tag">Priority 1 — ₹1,312 Cr unlockable</div>
+    897 HNI users have portfolio value but incomplete onboarding. Avg ₹146.3L each. Triggered WhatsApp at PAN step recovers access to the platform's largest unserviced cohort.
+  </div>
+  <div class="warn" style="margin-top:0">
+    <div class="tag">Priority 2 — ₹407 Cr arbitrage migration</div>
+    ₹407 Cr sitting in arbitrage funds = tax-efficient parking, not conviction. Journey: arbitrage clients → Yield Enhancer or Allocate Moderate with a returns comparison CLM campaign.
+  </div>
+  <div class="ins" style="margin-top:0">
+    <div class="tag">Priority 3 — D-band SIP programme</div>
+    12% SIP adoption in D-band. Converting 40 clients at ₹25K/month = ₹1 Cr+ recurring AUM. Silver call segment (74 median sessions, ₹11.4L AUM) is the ideal audience — already on the app.
+  </div>
+  <div class="ins" style="margin-top:0">
+    <div class="tag">Priority 4 — Allocate Select distribution</div>
+    8 investors since Apr 2025 at ₹1,242L avg — criminally under-distributed. F-band clients (7-day median recency, 92 min app time) are the natural target for this product.
+  </div>
+  <div class="warn" style="margin-top:0">
+    <div class="tag">Priority 5 — Gujarat/Hyderabad activation</div>
+    Gujarat: 44% transact ratio — capital sitting outside. Hyderabad: 18.5 median sessions and 36% transact ratio. Both cities need dedicated CLM push to shift from portfolio-viewing to active investment.
+  </div>
+  <div class="warn" style="margin-top:0">
+    <div class="tag">Priority 6 — High-value SIP cancellation alert</div>
+    Cancelled SIPs avg ₹46.3K/month vs ₹15.4K for active. The highest-value SIPs are exiting at disproportionate rate. Immediate retention campaign needed for ₹25K+ SIP mandates.
+  </div>
+</div>
+</div>
+
+</div>
+
+<script>
+const qs=['Q4 2024','Q1 2025','Q2 2025','Q3 2025','Q4 2025','Q1 2026'];
+const dBand=[39,56,60,65,75,52];
+const eBand=[15,29,25,30,37,20];
+const bBand=[50,66,75,91,88,114];
+const fBand=[10,13,14,22,21,5];
+const gBand=[14,16,11,31,14,5];
+
+new Chart(document.getElementById('bandChart'),{
+  type:'bar',
+  data:{
+    labels:qs,
+    datasets:[
+      {label:'D: 1–2.5Cr',data:dBand,backgroundColor:'#185fa5',borderRadius:2},
+      {label:'E: 2.5–5Cr',data:eBand,backgroundColor:'#ba7517',borderRadius:2},
+      {label:'B: 10–50L',data:bBand,backgroundColor:'#b5d4f4',borderRadius:2},
+      {label:'F: 5–10Cr',data:fBand,backgroundColor:'#1d9e75',borderRadius:2},
+      {label:'G: 10Cr+',data:gBand,backgroundColor:'#d85a30',borderRadius:2}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+    scales:{
+      x:{ticks:{font:{size:11}},grid:{display:false}},
+      y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'},title:{display:true,text:'New clients',font:{size:11}}}
+    }
+  }
+});
+
+const assetQs=['Q4 2024','Q1 2025','Q2 2025','Q3 2025','Q4 2025','Q1 2026'];
+const mfData=[277.3,310.8,339.8,304.5,107.9,237.8];
+const sifData=[0,0,0,1.1,15.2,9.3];
+
+new Chart(document.getElementById('assetChart'),{
+  type:'bar',
+  data:{
+    labels:assetQs,
+    datasets:[
+      {label:'Mutual Fund (Cr)',data:mfData,backgroundColor:'#185fa5',borderRadius:2},
+      {label:'SIF (Cr)',data:sifData,backgroundColor:'#1d9e75',borderRadius:2}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+    scales:{
+      x:{ticks:{font:{size:11}},grid:{display:false}},
+      y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'},title:{display:true,text:'₹ Cr invested',font:{size:11}}}
+    }
+  }
+});
+
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+const sharpe=[2,7,7,6,4,5,12,6,11,2,6];
+const alloc=[1,0,3,2,5,2,7,2,5,6,11];
+const yld=[0,1,4,1,1,5,5,5,2,4,5];
+new Chart(document.getElementById('pmsChart'),{
+  type:'bar',
+  data:{
+    labels:months,
+    datasets:[
+      {label:'Sharpe One',data:sharpe,backgroundColor:'#185fa5',borderRadius:2},
+      {label:'Allocate Aggressive',data:alloc,backgroundColor:'#ba7517',borderRadius:2},
+      {label:'Yield Enhancer',data:yld,backgroundColor:'#1d9e75',borderRadius:2}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+    scales:{
+      x:{ticks:{font:{size:10}},grid:{display:false}},
+      y:{ticks:{font:{size:10},stepSize:2},grid:{color:'rgba(0,0,0,0.05)'}}
+    }
+  }
+});
+</script>
+</body>
+</html>
